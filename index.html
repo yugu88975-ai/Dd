@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>कैमरा हैक एडमिन</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: #000000;
+            color: #00ff00;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Matrix Background */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: -1;
+        }
+
+        .matrix-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.3;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100px;
+            width: 15px;
+            animation: rain 20s linear infinite;
+            color: #00ff00;
+            font-size: 20px;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+        }
+
+        @keyframes rain {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Admin Login */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 0;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 0 30px #00ff00;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #00ff00;
+            color: #000;
+            text-shadow: 0 0 10px #000;
+        }
+
+        /* Admin Panel */
+        #admin-panel {
+            display: none;
+        }
+
+        /* Header */
+        .admin-header {
+            background: rgba(0, 20, 0, 0.9);
+            padding: 15px;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-title {
+            font-size: 24px;
+            text-shadow: 0 0 15px #00ff00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            color: #00ff00;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #00aa00;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 250px;
+            height: calc(100vh - 70px);
+            background: rgba(0, 15, 0, 0.9);
+            border-right: 2px solid #00ff00;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .target-list {
+            list-style: none;
+        }
+
+        .target-item {
+            padding: 15px;
+            border-bottom: 1px solid #003300;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .target-item:hover {
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 3px solid #00ff00;
+        }
+
+        .target-item.active {
+            background: rgba(0, 255, 0, 0.2);
+            border-left: 3px solid #00ff00;
+        }
+
+        .target-name {
+            font-size: 16px;
+            color: #00ff00;
+            margin-bottom: 5px;
+        }
+
+        .target-info {
+            font-size: 12px;
+            color: #00aa00;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            margin-top: 70px;
+            padding: 20px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Media Section */
+        .media-section {
+            display: none;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .media-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .tab-btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Media Grid */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .media-card {
+            background: rgba(0, 15, 0, 0.8);
+            border: 1px solid #00ff00;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .media-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .media-preview {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .media-preview img,
+        .media-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-info {
+            padding: 15px;
+        }
+
+        .media-title {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #00ff00;
+        }
+
+        .media-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #00aa00;
+        }
+
+        /* Live Feed */
+        .live-container {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            background: rgba(0, 15, 0, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .live-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .live-video {
+            width: 100%;
+            height: 400px;
+            background: #000;
+            border: 1px solid #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #00aa00;
+        }
+
+        .live-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Details View */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(0, 15, 0, 0.8);
+            border: 1px solid #00ff00;
+            padding: 20px;
+        }
+
+        .info-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #00ff00;
+            border-bottom: 1px solid #003300;
+            padding-bottom: 10px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #003300;
+            padding-bottom: 5px;
+        }
+
+        .info-label {
+            color: #00aa00;
+        }
+
+        .info-value {
+            color: #00ff00;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #000;
+            border: 2px solid #00ff00;
+            max-width: 90%;
+            max-height: 90vh;
+            position: relative;
+        }
+
+        .modal-media {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-close:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Status */
+        .status-online {
+            color: #00ff00;
+        }
+
+        .status-offline {
+            color: #ff0000;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00cc00;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .header-stats {
+                display: none;
+            }
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <div class="matrix-bg">
+        <div class="matrix-rain" id="matrix-rain"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-title">🔓 कैमरा हैक एडमिन</div>
+            <input type="text" id="username" class="login-input" placeholder="यूजरनेम" autocomplete="off">
+            <input type="password" id="password" class="login-input" placeholder="पासवर्ड" autocomplete="off">
+            <button class="login-btn" id="login-btn">एंटर</button>
+            <div id="login-error" style="color: #ff0000; margin-top: 10px; display: none; text-align: center;">
+                ❌ एक्सेस डिनाइड
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-title">
+                <span>🎯</span> कैमरा हैक सिस्टम
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <div class="stat-value" id="total-targets">0</div>
+                    <div class="stat-label">टारगेट</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="total-media">0</div>
+                    <div class="stat-label">मीडिया</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="online-targets">0</div>
+                    <div class="stat-label">ऑनलाइन</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div style="padding: 15px; border-bottom: 1px solid #003300; margin-bottom: 15px;">
+                <div style="font-size: 18px; margin-bottom: 10px; color: #00ff00;">🎯 टारगेट्स</div>
+                <div style="font-size: 12px; color: #00aa00;">कनेक्टेड डिवाइस</div>
+            </div>
+            <ul class="target-list" id="target-list">
+                <!-- Targets will be added here -->
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Media Gallery -->
+            <section id="media-gallery" class="media-section">
+                <div class="section-title">📸 मीडिया गैलरी</div>
+                
+                <div class="media-tabs">
+                    <button class="tab-btn active" data-type="all">सभी</button>
+                    <button class="tab-btn" data-type="photos">फोटो</button>
+                    <button class="tab-btn" data-type="videos">वीडियो</button>
+                    <button class="tab-btn" data-type="latest">नया</button>
+                </div>
+                
+                <div class="media-grid" id="media-grid">
+                    <!-- Media cards will be added here -->
+                </div>
+            </section>
+
+            <!-- Live Feed -->
+            <section id="live-feed" class="media-section">
+                <div class="section-title">📹 लाइव स्ट्रीम</div>
+                
+                <div class="live-container">
+                    <div class="live-header">
+                        <div style="color: #00ff00;">लाइव मॉनिटरिंग</div>
+                        <div style="color: #00aa00;" id="live-target-name">कोई टारगेट सिलेक्ट नहीं</div>
+                    </div>
+                    
+                    <div class="live-video" id="live-video">
+                        ▶️ लाइव स्ट्रीम शुरू करने के लिए टारगेट सिलेक्ट करें
+                    </div>
+                    
+                    <div class="live-controls">
+                        <button class="control-btn" id="start-live">▶️ स्टार्ट</button>
+                        <button class="control-btn" id="stop-live">⏹️ स्टॉप</button>
+                        <button class="control-btn" id="capture-live">📸 कैप्चर</button>
+                        <button class="control-btn" id="record-live">⏺️ रिकॉर्ड</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Target Details -->
+            <section id="target-details" class="media-section">
+                <div class="section-title">📋 टारगेट डिटेल्स</div>
+                
+                <div class="details-grid">
+                    <div class="info-card">
+                        <div class="info-title">📊 टारगेट इन्फो</div>
+                        <div class="info-item">
+                            <span class="info-label">नाम:</span>
+                            <span class="info-value" id="detail-name">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">स्टेटस:</span>
+                            <span class="info-value" id="detail-status">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">आईपी:</span>
+                            <span class="info-value" id="detail-ip">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">डिवाइस:</span>
+                            <span class="info-value" id="detail-device">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-title">📈 मीडिया स्टेटस</div>
+                        <div class="info-item">
+                            <span class="info-label">फोटो:</span>
+                            <span class="info-value" id="detail-photos">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">वीडियो:</span>
+                            <span class="info-value" id="detail-videos">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">आखिरी एक्टिव:</span>
+                            <span class="info-value" id="detail-last">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">कनेक्शन:</span>
+                            <span class="info-value" id="detail-connection">-</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Media Modal -->
+    <div class="modal" id="media-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">×</button>
+            <img id="modal-image" class="modal-media" src="" style="display: none;">
+            <video id="modal-video" class="modal-media" controls style="display: none;"></video>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        function createMatrixRain() {
+            const container = document.getElementById('matrix-rain');
+            const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+            
+            for (let i = 0; i < 50; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = `${(i * 2)}%`;
+                column.style.animationDelay = `${Math.random() * 20}s`;
+                
+                for (let j = 0; j < 30; j++) {
+                    const char = document.createElement('span');
+                    char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                    char.style.opacity = Math.random();
+                    column.appendChild(char);
+                }
+                
+                container.appendChild(column);
+            }
+        }
+
+        // Initialize matrix rain
+        createMatrixRain();
+
+        // Admin Credentials
+        const ADMIN = {
+            username: "admin",
+            password: "camera"
+        };
+
+        // Storage for targets and media
+        let targets = JSON.parse(localStorage.getItem('camera_hack_targets')) || [];
+        let media = JSON.parse(localStorage.getItem('camera_hack_media')) || [];
+        let currentTarget = null;
+        let liveInterval = null;
+
+        // Login
+        document.getElementById('login-btn').addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN.username && password === ADMIN.password) {
+                localStorage.setItem('camera_hack_logged_in', 'true');
+                showAdminPanel();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('login-error').style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        // Show admin panel
+        function showAdminPanel() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+            
+            // Auto-select first section
+            showSection('media-gallery');
+            
+            // Load data
+            loadTargets();
+            updateStats();
+            
+            // Start checking for new connections
+            startConnectionMonitor();
+        }
+
+        // Check if already logged in
+        if (localStorage.getItem('camera_hack_logged_in') === 'true') {
+            showAdminPanel();
+        }
+
+        // Show section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.media-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).style.display = 'block';
+            
+            // Update sidebar
+            document.querySelectorAll('.target-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Load section data
+            if (sectionId === 'media-gallery') {
+                loadMediaGallery();
+            } else if (sectionId === 'target-details' && currentTarget) {
+                loadTargetDetails(currentTarget);
+            }
+        }
+
+        // Load targets
+        function loadTargets() {
+            const targetList = document.getElementById('target-list');
+            targetList.innerHTML = '';
+            
+            if (targets.length === 0) {
+                targetList.innerHTML = '<div style="padding: 20px; text-align: center; color: #00aa00;">कोई टारगेट नहीं</div>';
+                return;
+            }
+            
+            targets.forEach((target, index) => {
+                const targetItem = document.createElement('li');
+                targetItem.className = 'target-item';
+                if (currentTarget && currentTarget.id === target.id) {
+                    targetItem.classList.add('active');
+                }
+                
+                const targetPhotos = media.filter(m => m.targetId === target.id && m.type === 'photo').length;
+                const targetVideos = media.filter(m => m.targetId === target.id && m.type === 'video').length;
+                
+                targetItem.innerHTML = `
+                    <div class="target-name">🎯 ${target.name}</div>
+                    <div class="target-info">
+                        <span>📸 ${targetPhotos}</span>
+                        <span>🎥 ${targetVideos}</span>
+                        <span class="${target.status === 'online' ? 'status-online' : 'status-offline'}">
+                            ${target.status === 'online' ? '●' : '○'}
+                        </span>
+                    </div>
+                `;
+                
+                targetItem.addEventListener('click', () => {
+                    selectTarget(target);
+                });
+                
+                targetList.appendChild(targetItem);
+            });
+        }
+
+        // Select target
+        function selectTarget(target) {
+            currentTarget = target;
+            loadTargets();
+            loadTargetDetails(target);
+            showSection('target-details');
+        }
+
+        // Load target details
+        function loadTargetDetails(target) {
+            const targetPhotos = media.filter(m => m.targetId === target.id && m.type === 'photo');
+            const targetVideos = media.filter(m => m.targetId === target.id && m.type === 'video');
+            
+            document.getElementById('detail-name').textContent = target.name;
+            document.getElementById('detail-status').textContent = target.status === 'online' ? 'ऑनलाइन' : 'ऑफलाइन';
+            document.getElementById('detail-status').className = target.status === 'online' ? 'status-online' : 'status-offline';
+            document.getElementById('detail-ip').textContent = target.ip || '192.168.1.1';
+            document.getElementById('detail-device').textContent = target.device || 'Unknown';
+            document.getElementById('detail-photos').textContent = targetPhotos.length;
+            document.getElementById('detail-videos').textContent = targetVideos.length;
+            document.getElementById('detail-last').textContent = formatTime(target.lastActive);
+            document.getElementById('detail-connection').textContent = target.connection || 'Direct';
+            
+            // Update live feed target name
+            document.getElementById('live-target-name').textContent = target.name;
+        }
+
+        // Load media gallery
+        function loadMediaGallery(filter = 'all') {
+            const mediaGrid = document.getElementById('media-grid');
+            mediaGrid.innerHTML = '';
+            
+            let filteredMedia = media;
+            
+            if (filter === 'photos') {
+                filteredMedia = media.filter(m => m.type === 'photo');
+            } else if (filter === 'videos') {
+                filteredMedia = media.filter(m => m.type === 'video');
+            } else if (filter === 'latest') {
+                filteredMedia = [...media].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 12);
+            }
+            
+            if (filteredMedia.length === 0) {
+                mediaGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #00aa00;">कोई मीडिया नहीं</div>';
+                return;
+            }
+            
+            filteredMedia.forEach(item => {
+                const target = targets.find(t => t.id === item.targetId);
+                const mediaCard = document.createElement('div');
+                mediaCard.className = 'media-card';
+                
+                if (item.type === 'photo') {
+                    mediaCard.innerHTML = `
+                        <div class="media-preview">
+                            <img src="${item.data || 'https://images.unsplash.com/photo-1597589827317-4c6d6e0a90bd?w=300&h=200&fit=crop'}" 
+                                 alt="Photo" loading="lazy">
+                        </div>
+                        <div class="media-info">
+                            <div class="media-title">📸 ${target?.name || 'Unknown'}</div>
+                            <div class="media-meta">
+                                <span>${formatTime(item.timestamp)}</span>
+                                <span>${item.size || '1.2MB'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    mediaCard.innerHTML = `
+                        <div class="media-preview">
+                            <video src="${item.data || '#'}" 
+                                   poster="https://images.unsplash.com/photo-1559703248-dcaaec9fab78?w=300&h=200&fit=crop"></video>
+                        </div>
+                        <div class="media-info">
+                            <div class="media-title">🎥 ${target?.name || 'Unknown'}</div>
+                            <div class="media-meta">
+                                <span>${formatTime(item.timestamp)}</span>
+                                <span>${item.size || '4.5MB'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                mediaCard.addEventListener('click', () => viewMedia(item));
+                mediaGrid.appendChild(mediaCard);
+            });
+        }
+
+        // View media in modal
+        function viewMedia(item) {
+            const modal = document.getElementById('media-modal');
+            const modalImage = document.getElementById('modal-image');
+            const modalVideo = document.getElementById('modal-video');
+            
+            if (item.type === 'photo') {
+                modalImage.src = item.data || 'https://images.unsplash.com/photo-1597589827317-4c6d6e0a90bd?w=800&h=600&fit=crop';
+                modalImage.style.display = 'block';
+                modalVideo.style.display = 'none';
+            } else {
+                modalVideo.src = item.data || '#';
+                modalVideo.style.display = 'block';
+                modalImage.style.display = 'none';
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        // Update stats
+        function updateStats() {
+            const onlineTargets = targets.filter(t => t.status === 'online').length;
+            
+            document.getElementById('total-targets').textContent = targets.length;
+            document.getElementById('total-media').textContent = media.length;
+            document.getElementById('online-targets').textContent = onlineTargets;
+        }
+
+        // Start connection monitor
+        function startConnectionMonitor() {
+            setInterval(() => {
+                // Simulate new connections
+                if (Math.random() > 0.7 && targets.length < 8) {
+                    const names = ['User1', 'User2', 'User3', 'User4', 'User5', 'User6', 'User7', 'User8'];
+                    const devices = ['Android', 'iPhone', 'Windows', 'Mac'];
+                    
+                    const newTarget = {
+                        id: Date.now().toString(),
+                        name: names[Math.floor(Math.random() * names.length)],
+                        device: devices[Math.floor(Math.random() * devices.length)],
+                        ip: `192.168.1.${Math.floor(Math.random() * 255)}`,
+                        status: 'online',
+                        lastActive: new Date().toISOString(),
+                        connection: Math.random() > 0.5 ? 'Direct' : 'Proxy'
+                    };
+                    
+                    targets.push(newTarget);
+                    localStorage.setItem('camera_hack_targets', JSON.stringify(targets));
+                    
+                    // Add sample media
+                    setTimeout(() => {
+                        const newPhoto = {
+                            id: Date.now().toString(),
+                            targetId: newTarget.id,
+                            type: 'photo',
+                            data: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=800&h=600&fit=crop`,
+                            timestamp: new Date().toISOString(),
+                            size: '1.5MB'
+                        };
+                        
+                        media.push(newPhoto);
+                        localStorage.setItem('camera_hack_media', JSON.stringify(media));
+                        
+                        if (Math.random() > 0.5) {
+                            setTimeout(() => {
+                                const newVideo = {
+                                    id: Date.now().toString(),
+                                    targetId: newTarget.id,
+                                    type: 'video',
+                                    data: '#',
+                                    timestamp: new Date().toISOString(),
+                                    size: '3.7MB'
+                                };
+                                
+                                media.push(newVideo);
+                                localStorage.setItem('camera_hack_media', JSON.stringify(media));
+                                
+                                loadTargets();
+                                updateStats();
+                            }, 2000);
+                        }
+                        
+                        loadTargets();
+                        updateStats();
+                    }, 1000);
+                    
+                    loadTargets();
+                    updateStats();
+                }
+                
+                // Update target status
+                targets.forEach(target => {
+                    if (Math.random() > 0.8) {
+                        target.status = Math.random() > 0.3 ? 'online' : 'offline';
+                        target.lastActive = new Date().toISOString();
+                    }
+                });
+                
+                localStorage.setItem('camera_hack_targets', JSON.stringify(targets));
+                
+                // Refresh UI if needed
+                if (document.getElementById('target-details').style.display === 'block' && currentTarget) {
+                    loadTargetDetails(currentTarget);
+                }
+                
+                loadTargets();
+                updateStats();
+                
+            }, 5000); // Check every 5 seconds
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                loadMediaGallery(this.getAttribute('data-type'));
+            });
+        });
+
+        // Live feed controls
+        document.getElementById('start-live').addEventListener('click', function() {
+            if (!currentTarget) {
+                alert('पहले टारगेट सिलेक्ट करें');
+                return;
+            }
+            
+            const liveVideo = document.getElementById('live-video');
+            liveVideo.innerHTML = `
+                <div style="position: relative; width: 100%; height: 100%;">
+                    <div style="background: #000; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #00ff00;">
+                        <div style="font-size: 24px; margin-bottom: 20px;">📹 ${currentTarget.name}</div>
+                        <div style="font-size: 48px;">▶️</div>
+                        <div style="margin-top: 20px; color: #00aa00; text-align: center;">
+                            लाइव स्ट्रीमिंग<br>
+                            सिम्युलेशन मोड
+                        </div>
+                    </div>
+                    <div style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.7); padding: 5px 10px; border-radius: 3px; font-size: 12px; color: #00ff00;">
+                        ● LIVE
+                    </div>
+                </div>
+            `;
+            
+            // Simulate live feed
+            if (liveInterval) clearInterval(liveInterval);
+            liveInterval = setInterval(() => {
+                const status = document.querySelector('#live-video div div:nth-child(4)');
+                if (status) {
+                    status.textContent = `लाइव स्ट्रीमिंग - ${new Date().toLocaleTimeString()}`;
+                }
+            }, 1000);
+        });
+
+        document.getElementById('stop-live').addEventListener('click', function() {
+            const liveVideo = document.getElementById('live-video');
+            liveVideo.innerHTML = '▶️ लाइव स्ट्रीम शुरू करने के लिए टारगेट सिलेक्ट करें';
+            
+            if (liveInterval) {
+                clearInterval(liveInterval);
+                liveInterval = null;
+            }
+        });
+
+        document.getElementById('capture-live').addEventListener('click', function() {
+            if (!currentTarget) return;
+            
+            const newPhoto = {
+                id: Date.now().toString(),
+                targetId: currentTarget.id,
+                type: 'photo',
+                data: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=800&h=600&fit=crop`,
+                timestamp: new Date().toISOString(),
+                size: '1.8MB'
+            };
+            
+            media.push(newPhoto);
+            localStorage.setItem('camera_hack_media', JSON.stringify(media));
+            
+            alert('📸 फोटो कैप्चर हुआ');
+            loadMediaGallery();
+            updateStats();
+        });
+
+        // Close modal
+        document.getElementById('modal-close').addEventListener('click', function() {
+            document.getElementById('media-modal').style.display = 'none';
+            document.getElementById('modal-video').pause();
+        });
+
+        document.getElementById('media-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+                document.getElementById('modal-video').pause();
+            }
+        });
+
+        // Utility functions
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleTimeString('hi-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        // Enter key for login
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+                document.getElementById('login-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>
